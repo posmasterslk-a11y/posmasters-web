@@ -1,6 +1,8 @@
+import { useLocalStorage } from '@vueuse/core'
+
 export const useSmartForm = () => {
   const isOpen = useState('smart-form-open', () => false)
-  const hasShown = useState('smart-form-shown', () => false)
+  const hasShown = useLocalStorage('smart-form-shown', false)
 
   const openForm = () => {
     isOpen.value = true
