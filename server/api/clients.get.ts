@@ -331,8 +331,8 @@ export default defineEventHandler(async (event) => {
   let clients = []
 
   try {
-    // Dynamic real-time fetch from SLT Cloud CRM production endpoint
-    const response: any = await $fetch('https://api-crm.sltcloud.lk/api/cloudcell/customers', {
+    // Dynamic real-time fetch from POS Masters CRM production endpoint
+    const response: any = await $fetch('https://api-crm.posmasters.lk/api/cloudcell/customers', {
       timeout: 8000 // 8 second timeout threshold
     })
 

@@ -27,6 +27,7 @@
             <div class="absolute top-6 left-6 text-white/20 font-mono text-xs flex flex-col space-y-1">
               <span>SYS.LOC // SRI_LANKA</span>
               <span>GRID // ACTIVE_MARKERS</span>
+              <span class="text-orange-400/80 font-semibold">TOTAL_SYSTEMS // {{ allClients ? allClients.length : 0 }}</span>
             </div>
 
             <!-- Stylized Sri Lankan Vector Map -->
@@ -326,7 +327,7 @@
                   class="fill-gray-400 group-hover:fill-white font-mono text-[9px] tracking-wider font-semibold transition-all duration-300 select-none"
                   :class="selectedDistrict === city.name ? 'fill-orange-400 font-bold scale-105' : ''"
                 >
-                  {{ city.name }}
+                  {{ city.name }}{{ city.count ? ` (${city.count})` : '' }}
                 </text>
               </g>
             </svg>
@@ -457,8 +458,8 @@
             <!-- Quick stats bar -->
             <div class="mt-6 pt-6 border-t border-white/10 grid grid-cols-3 gap-2 text-center text-xs font-mono text-gray-400">
               <div>
-                <span class="block text-white font-bold text-base mb-1">100%</span>
-                <span>Active Sync</span>
+                <span class="block text-orange-400 font-bold text-base mb-1">{{ allClients ? allClients.length : 0 }}</span>
+                <span>Total Systems</span>
               </div>
               <div class="border-x border-white/10">
                 <span class="block text-white font-bold text-base mb-1">12+</span>
@@ -481,7 +482,7 @@ import { ref, computed, onMounted } from 'vue'
 import { MapPin } from 'lucide-vue-next'
 
 // Fetch all clients to compute district-level metrics dynamically in real-time (non-blocking)
-const { data: allClients } = useLazyFetch('/api/clients')
+const { data: allClients, pending } = useLazyFetch('/api/clients')
 
 // SVG Coordinates (x, y) for key districts on a 400x700 map
 const hotspotsList = [
@@ -572,8 +573,13 @@ const displayedClients = computed(() => {
   return list
 })
 
-// Fetch active clients from endpoint using Nuxt's reactive useLazyFetch (non-blocking)
-const { data: clients, pending, refresh } = useLazyFetch(() => `/api/clients?district=${selectedDistrict.value}`)
+// Filter active clients by selected district from preloaded allClients (works in static builds)
+const clients = computed(() => {
+  if (!allClients.value) return []
+  return allClients.value.filter(
+    (c) => c.district.toLowerCase() === selectedDistrict.value.toLowerCase()
+  )
+})
 
 const selectDistrict = (districtName) => {
   selectedDistrict.value = districtName
